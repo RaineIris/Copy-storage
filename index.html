@@ -658,9 +658,9 @@
 </head>
 <body>
 
-    <aside class="sidebar" id="sidebar"> <div class="sidebar-header"> <h2>分组</h2> <div class="sidebar-actions"> <button id="import-btn">导入</button> <button id="export-btn">导出</button> <button id="synonym-btn" title="词义库">≈</button> </div> </div> <input type="file" id="import-file-input" accept=".json" style="display: none;"> <ul id="group-list"></ul> <div class="sidebar-bottom"> <div class="theme-customizer"> <h3>主题颜色</h3> <div class="color-row"><div id="preset-colors"></div></div><div class="custom-color-wrapper" id="custom-color-wrapper"> <label for="custom-color-picker"></label> <span class="custom-swatch" id="custom-swatch"></span> <input class="custom-hex-input" id="custom-hex-input" type="text" maxlength="7" placeholder="#自定义" spellcheck="false"> <input type="color" id="custom-color-picker" value="#4069bf"> </div> </div> <div class="divider-toggle-row"> <span>卡片横线</span> <label class="toggle-switch"><input type="checkbox" id="divider-toggle" checked><span class="toggle-track"></span></label> </div> </div> </aside>
+    <aside class="sidebar" id="sidebar"> <div class="sidebar-header"> <h2>分组</h2> <div class="sidebar-actions"> <button id="import-btn">导入</button> <button id="export-btn">导出</button> <button id="synonym-btn" title="词义库">≈</button> </div> </div> <input type="file" id="import-file-input" accept=".json" style="display: none;"> <ul id="group-list"></ul> <div class="sidebar-bottom"> <div class="theme-customizer"> <h3>主题颜色</h3> <div class="color-row"><div id="preset-colors"></div></div><div class="custom-color-wrapper" id="custom-color-wrapper"> <label for="custom-color-picker"></label> <span class="custom-swatch" id="custom-swatch"></span> <input class="custom-hex-input" id="custom-hex-input" name="copy-storage-theme-hex" autocomplete="off" type="text" maxlength="7" placeholder="#自定义" spellcheck="false"> <input type="color" id="custom-color-picker" value="#4069bf"> </div> </div> <div class="divider-toggle-row"> <span>卡片横线</span> <label class="toggle-switch"><input type="checkbox" id="divider-toggle" checked><span class="toggle-track"></span></label> </div> </div> </aside>
     <div id="sidebar-overlay"></div>
-    <div class="container"> <main class="main-content"> <header class="main-header"> <span id="hamburger-menu">☰</span> <div class="multi-search-wrapper" id="multi-search-wrapper"> <input type="text" id="search-input" placeholder="搜索内容、文件名、分组、备注..."> </div> <button id="search-filter-btn" title="按分组筛选">▽</button> </header> <div id="items-container"></div> </main> </div>
+    <div class="container"> <main class="main-content"> <header class="main-header"> <span id="hamburger-menu">☰</span> <div class="multi-search-wrapper" id="multi-search-wrapper"> <input type="search" id="search-input" name="copy-storage-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="搜索内容、文件名、分组、备注..."> </div> <button id="search-filter-btn" title="按分组筛选">▽</button> </header> <div id="items-container"></div> </main> </div>
     
     <div id="search-filter-modal" class="search-filter-modal">
         <h3>按分组筛选</h3>
@@ -1829,7 +1829,14 @@
         groupOrder = JSON.parse(localStorage.getItem('group-order-data')) || [];
         searchFilterGroups = JSON.parse(localStorage.getItem('search-filter-groups')) || [];
         updateSearchFilterBtnState();
+        searchInput.value = '';
         await refreshUI();
+        // Discard browser-restored form values on page navigation, not normal tab switches.
+        window.addEventListener('pageshow', () => {
+            searchInput.value = '';
+            searchKeywords = [];
+            renderKeywords();
+        });
 
         // Settings: reuse the existing controls and their event listeners.
         const svgIcon = name => {
